@@ -1,0 +1,29 @@
+# Usa una imagen ligera de Java
+FROM eclipse-temurin:21-jre
+
+# Información del autor y versión
+LABEL author="Nayeli Barbecho"
+LABEL version="1.0"
+LABEL description="Aplicación Java"
+
+# Directorio de trabajo
+WORKDIR /app
+
+# Copia el archivo JAR
+COPY app.jar .
+
+# Crear usuario seguro
+RUN useradd -m javauser && \
+    chown -R javauser:javauser /app
+
+# Cambia al usuario seguro
+USER javauser
+
+# Variable de entorno para el puerto
+ENV PORT=8080
+
+# Expone el puerto
+EXPOSE 8080
+
+# Ejecuta la aplicación
+CMD ["java", "-jar", "app.jar"]

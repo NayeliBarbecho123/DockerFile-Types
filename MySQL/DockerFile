@@ -1,0 +1,22 @@
+# Usa la imagen oficial de MySQL
+FROM mysql:9.4
+
+# Información del autor y versión de la imagen
+LABEL author="Nayeli Barbecho"
+LABEL version="1.0"
+LABEL description="Servidor de base de datos MySQL"
+
+# Variables de entorno
+ENV MYSQL_ROOT_PASSWORD=root123
+ENV MYSQL_DATABASE=empresa
+ENV MYSQL_USER=usuario
+ENV MYSQL_PASSWORD=123456
+
+# Copia scripts SQL de inicialización (opcional)
+COPY init.sql /docker-entrypoint-initdb.d/
+
+# Expone el puerto de MySQL
+EXPOSE 3306
+
+# Comando por defecto de MySQL
+CMD ["mysqld"]

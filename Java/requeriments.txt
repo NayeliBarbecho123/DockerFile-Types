@@ -1,0 +1,15 @@
+docker build -t app-java .
+
+Etiquetar:
+
+docker tag app-java nayecajamarca/app-java:v1
+
+Subir:
+
+docker push nayecajamarca/app-java:v1
+
+Otro usuario podrá ejecutarla con:
+
+docker pull nayecajamarca/app-java:v1
+
+docker run -p 8080:8080 nayecajamarca/app-java:v1

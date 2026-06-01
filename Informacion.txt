@@ -1,0 +1,174 @@
+
+
+
+
+***Contruir
+docker build -t mi-postgres .
+***Correr
+docker run -d \
+--name postgres \
+-p 5432:5432 \
+mi-postgres
+
+
+
+4. Construir la imagen
+docker build -t nombre-imagen .
+5. Ejecutar el contenedor
+docker run -d --name nombre-contenedor -p puerto:puerto nombre-imagen
+
+
+
+| Base de datos | Puerto |
+| ------------- | ------ |
+| PostgreSQL    | 5432   |
+| MySQL         | 3306   |
+| MariaDB       | 3306   |
+| MongoDB       | 27017  |
+| Redis         | 6379   |
+| Oracle XE     | 1521   |
+| SQL Server    | 1433   |
+
+-----------------------------------------------------------------
+2. Construir la imagen
+docker build -t postgres-empresa .
+
+Verificar:
+
+docker images
+
+Salida esperada:
+
+REPOSITORY         TAG       IMAGE ID
+postgres-empresa   latest    abc123
+3. Iniciar sesión en Docker Hub
+docker login
+
+Ingresar:
+
+Username: tu_usuario
+Password: ********
+4. Etiquetar (tag) la imagen
+
+Docker Hub utiliza el formato:
+
+usuario/nombre-imagen:version
+
+Ejemplo:
+
+docker tag postgres-empresa nayecajamarca/postgres-empresa:v1
+
+o
+
+docker tag postgres-empresa nayecajamarca/postgres-empresa:latest
+
+Verificar:
+
+docker images
+
+Ahora aparecerá:
+
+nayecajamarca/postgres-empresa   v1
+5. Subir la imagen
+docker push nayecajamarca/postgres-empresa:v1
+
+Esperar a que termine la carga.
+
+6. Verificar en Docker Hub
+
+Entrar a:
+
+https://hub.docker.com/
+
+y revisar el repositorio.
+
+7. Probar la descarga desde otra máquina
+
+Eliminar la imagen local:
+
+docker rmi nayecajamarca/postgres-empresa:v1
+
+Descargarla:
+
+docker pull nayecajamarca/postgres-empresa:v1
+
+Ejecutarla:
+
+docker run -d \
+--name postgres \
+-p 5432:5432 \
+nayecajamarca/postgres-empresa:v1
+---------------------------------------------------------
+JAVA 
+docker build -t app-java .
+
+Etiquetar:
+
+docker tag app-java nayecajamarca/app-java:v1
+
+Subir:
+
+docker push nayecajamarca/app-java:v1
+
+Otro usuario podrá ejecutarla con:
+
+docker pull nayecajamarca/app-java:v1
+
+docker run -p 8080:8080 nayecajamarca/app-java:v1
+--------------------------------------
+config.py
+Si tu aplicación usa SQLite
+
+Por ejemplo, en Flask:
+
+SQLALCHEMY_DATABASE_URI = 'sqlite:///database.db'
+
+Sí debes cambiarlo si ahora usarás PostgreSQL o MySQL.
+
+Si vas a usar PostgreSQL
+
+En config.py podrías tener algo así:
+
+import os
+
+SQLALCHEMY_DATABASE_URI = (
+    f"postgresql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}"
+    f"@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+)
+
+Y en Docker:
+
+ENV DB_HOST=postgres
+ENV DB_PORT=5432
+ENV DB_NAME=empresa
+ENV DB_USER=admin
+ENV DB_PASSWORD=123456
+Si vas a usar MySQL
+SQLALCHEMY_DATABASE_URI = (
+    f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}"
+    f"@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+)
+
+Y en Docker:
+
+ENV DB_HOST=mysql
+ENV DB_PORT=3306
+ENV DB_NAME=empresa
+ENV DB_USER=usuario
+ENV DB_PASSWORD=123456
+Si tu config.py ya usa variables de entorno
+
+Por ejemplo:
+
+import os
+
+class Config:
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
+
+Entonces no necesitas modificar el código. Solo cambias la variable:
+
+ENV DATABASE_URL=postgresql://admin:123456@postgres:5432/empresa
+
+o
+
+ENV DATABASE_URL=mysql+pymysql://usuario:123456@mysql:3306/empresa

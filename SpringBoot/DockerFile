@@ -1,0 +1,29 @@
+# Usa una imagen ligera de Java
+FROM eclipse-temurin:21-jre
+
+# Información de la imagen
+LABEL author="Nayeli Barbecho"
+LABEL version="1.0"
+LABEL description="Aplicación Spring Boot"
+
+# Directorio de trabajo
+WORKDIR /app
+
+# Copia el archivo generado por Maven o Gradle
+COPY target/*.jar app.jar
+
+# Crear usuario seguro
+RUN useradd -m springuser && \
+    chown -R springuser:springuser /app
+
+# Cambiar a usuario no privilegiado
+USER springuser
+
+# Puerto de Spring Boot
+ENV SERVER_PORT=8080
+
+# Exponer puerto
+EXPOSE 8080
+
+# Ejecutar aplicación
+CMD ["java", "-jar", "app.jar"]

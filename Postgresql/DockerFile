@@ -1,0 +1,21 @@
+# Usa la imagen oficial de PostgreSQL
+FROM postgres:17
+
+# Información del autor y versión de la imagen
+LABEL author="Nayeli Barbecho"
+LABEL version="1.0"
+LABEL description="Servidor de base de datos PostgreSQL"
+
+# Define variables de entorno para la base de datos
+ENV POSTGRES_DB=empresa
+ENV POSTGRES_USER=admin
+ENV POSTGRES_PASSWORD=123456
+
+# Copia scripts de inicialización (opcional)
+COPY init.sql /docker-entrypoint-initdb.d/
+
+# Expone el puerto de PostgreSQL
+EXPOSE 5432
+
+# El comando principal ya viene definido en la imagen base
+CMD ["postgres"]
