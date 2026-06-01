@@ -224,3 +224,6 @@ docker run -d \
 --name app-python \
 -p 5000:5000 \
 nayecajamarca/mi-app-python:1.0.1
+Si quieres acceder desde el puerto 8080 de tu PC:
+
+docker run -d --name app-python -p 8080:5000 mi-app-python
