@@ -1,0 +1,367 @@
+Cuando dockerizas una aplicación, los errores más comunes pueden ocurrir en **tres etapas**:
+
+## 1. Error al construir la imagen (`docker build`)
+
+### No encuentra requirements.txt
+
+```text
+COPY failed: file not found in build context
+```
+
+Causa:
+
+```dockerfile
+COPY requirements.txt .
+```
+
+pero el archivo no existe o está en otra carpeta.
+
+---
+
+### Dependencia inexistente
+
+```text
+ERROR: Could not find a version that satisfies the requirement
+```
+
+Ejemplo:
+
+```txt
+Flask==999.0
+```
+
+---
+
+### Error de sintaxis en Dockerfile
+
+```text
+Dockerfile parse error
+```
+
+Ejemplo:
+
+```dockerfile
+FRM python:3.12-slim
+```
+
+en lugar de
+
+```dockerfile
+FROM python:3.12-slim
+```
+
+---
+
+## 2. Error al iniciar el contenedor (`docker run`)
+
+### Archivo principal no encontrado
+
+```text
+python: can't open file 'run.py'
+```
+
+Causa:
+
+```dockerfile
+CMD ["python","run.py"]
+```
+
+pero el archivo realmente se llama:
+
+```text
+app.py
+main.py
+server.py
+```
+
+---
+
+### Módulo no encontrado
+
+```text
+ModuleNotFoundError: No module named 'flask'
+```
+
+Causa:
+
+Flask no está en `requirements.txt`.
+
+---
+
+### Permisos del usuario dedicado
+
+```text
+Permission denied
+```
+
+Ejemplo:
+
+```dockerfile
+USER flaskuser
+```
+
+pero el usuario no tiene acceso a `/app`.
+
+Solución:
+
+```dockerfile
+RUN chown -R flaskuser:flaskuser /app
+```
+
+---
+
+## 3. Error cuando accedes desde el navegador
+
+### Error 500 (Internal Server Error)
+
+Muy común.
+
+Ejemplo:
+
+```text
+500 Internal Server Error
+```
+
+No suele ser un error del Dockerfile sino de la aplicación.
+
+Posibles causas:
+
+* Error en Python.
+* Error SQL.
+* Variable de entorno inexistente.
+* Error de conexión a la BD.
+
+Para verlo:
+
+```bash
+docker logs nombre_contenedor
+```
+
+---
+
+### Error de conexión PostgreSQL
+
+```text
+connection refused
+```
+
+o
+
+```text
+could not connect to server
+```
+
+Causas:
+
+```python
+host="localhost"
+```
+
+Dentro de Docker, `localhost` es incorrecto.
+
+Debe ser:
+
+```python
+host="postgres"
+```
+
+si el contenedor se llama `postgres`.
+
+---
+
+### Error MySQL
+
+```text
+Can't connect to MySQL server
+```
+
+Misma causa:
+
+```python
+host="localhost"
+```
+
+en lugar de
+
+```python
+host="mysql"
+```
+
+---
+
+### Puerto incorrecto
+
+Ejemplo:
+
+```dockerfile
+EXPOSE 5000
+```
+
+pero ejecutas:
+
+```bash
+docker run -p 8080:8080 imagen
+```
+
+La aplicación escucha en 5000 y Docker publica 8080.
+
+Resultado:
+
+```text
+ERR_CONNECTION_REFUSED
+```
+
+Correcto:
+
+```bash
+docker run -p 5000:5000 imagen
+```
+
+---
+
+### Flask escuchando solo en localhost
+
+Código incorrecto:
+
+```python
+app.run()
+```
+
+o
+
+```python
+app.run(host="127.0.0.1")
+```
+
+Dentro del contenedor nadie puede acceder.
+
+Correcto:
+
+```python
+app.run(host="0.0.0.0")
+```
+
+---
+
+## Error 404
+
+```text
+404 Not Found
+```
+
+El contenedor funciona, pero la ruta no existe.
+
+Ejemplo:
+
+```text
+http://localhost:5000/login
+```
+
+y no tienes `/login`.
+
+---
+
+## Error por variables de entorno
+
+```text
+KeyError: DB_HOST
+```
+
+o
+
+```text
+NoneType has no attribute
+```
+
+Causa:
+
+```python
+os.environ["DB_HOST"]
+```
+
+pero no definiste:
+
+```dockerfile
+ENV DB_HOST=postgres
+```
+
+---
+
+## Error por falta del driver de BD
+
+### PostgreSQL
+
+```text
+ModuleNotFoundError: No module named 'psycopg2'
+```
+
+Falta en `requirements.txt`:
+
+```txt
+psycopg2-binary
+```
+
+---
+
+### MySQL
+
+```text
+ModuleNotFoundError: No module named 'pymysql'
+```
+
+Falta:
+
+```txt
+PyMySQL
+```
+
+---
+
+## Comandos que debes recordar para diagnosticar
+
+Ver contenedores:
+
+```bash
+docker ps
+```
+
+Ver incluso detenidos:
+
+```bash
+docker ps -a
+```
+
+Ver logs:
+
+```bash
+docker logs nombre_contenedor
+```
+
+Entrar al contenedor:
+
+```bash
+docker exec -it nombre_contenedor bash
+```
+
+Ver imágenes:
+
+```bash
+docker images
+```
+
+---
+
+### En un examen oral suelen preguntar:
+
+**"¿Qué haría si obtiene un error 500 después de dockerizar?"**
+
+Respuesta:
+
+1. Revisar los logs del contenedor con `docker logs`.
+2. Verificar que todas las dependencias estén instaladas.
+3. Comprobar las variables de entorno.
+4. Verificar la conexión a la base de datos.
+5. Revisar que la aplicación escuche en `0.0.0.0`.
+6. Confirmar que el mapeo de puertos (`-p`) sea correcto.
+
+Esa respuesta suele cubrir la mayoría de los problemas reales al dockerizar aplicaciones Python, Java, Flask o Spring Boot.

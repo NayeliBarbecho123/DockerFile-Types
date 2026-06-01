@@ -58,7 +58,7 @@ Ejemplo:
 
 docker tag postgres-empresa nayecajamarca/postgres-empresa:v1
 
-o
+o NO USAR ESTE 
 
 docker tag postgres-empresa nayecajamarca/postgres-empresa:latest
 
@@ -172,3 +172,55 @@ ENV DATABASE_URL=postgresql://admin:123456@postgres:5432/empresa
 o
 
 ENV DATABASE_URL=mysql+pymysql://usuario:123456@mysql:3306/empresa
+---------------------------
+Python
+# 1. Construir la imagen
+docker build -t mi-app-python .
+
+# 2. Iniciar sesión en Docker Hub
+docker login
+
+# 3. Etiquetar la imagen
+docker tag mi-app-python nayecajamarca/mi-app-python:1.0.1
+
+# 4. Subir la imagen
+docker push nayecajamarca/mi-app-python:1.0.1
+
+Y para comprobar que quedó publicada:
+
+docker pull nayecajamarca/mi-app-python:1.0.1
+COMPROBACION
+2. Eliminar la copia local
+
+Así te aseguras de no estar usando la imagen que ya tenías en tu computadora.
+
+Ver imágenes:
+
+docker images
+
+Eliminarla:
+
+docker rmi nayecajamarca/mi-app-python:1.0.1
+
+Si también existe con otro nombre local:
+
+docker rmi mi-app-python
+3. Descargarla desde Docker Hub
+docker pull nayecajamarca/mi-app-python:1.0.1
+
+Si ves algo parecido a:
+
+1.0.1: Pulling from nayecajamarca/mi-app-python
+...
+Status: Downloaded newer image
+
+significa que Docker la descargó desde Docker Hub.
+
+4. Ejecutarla
+
+Si es una aplicación Flask en el puerto 5000:
+
+docker run -d \
+--name app-python \
+-p 5000:5000 \
+nayecajamarca/mi-app-python:1.0.1

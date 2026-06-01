@@ -1,0 +1,16 @@
+Ejemplo 2: Flask + PostgreSQL
+
+Si utilizas Flask, SQLAlchemy y PostgreSQL:
+
+Flask==3.1.1
+Flask-SQLAlchemy==3.1.1
+psycopg2-binary==2.9.10
+
+psycopg2-binary es el driver para PostgreSQL.
+
+Ejemplo 3: Flask + MySQL
+Flask==3.1.1
+Flask-SQLAlchemy==3.1.1
+PyMySQL==1.1.1
+
+PyMySQL es el driver para MySQL.
